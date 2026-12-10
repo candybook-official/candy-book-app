@@ -8,7 +8,7 @@ import type { Chain } from '@solana-mobile/mobile-wallet-adapter-protocol'
 export class AppConfig {
   static name = 'Candybook'
   static uri = 'https://candybook.fun'
-  static apiUrl = (process.env.EXPO_PUBLIC_API_URL || 'https://candybook.fun').replace(/\/+$/, '')
+  static apiUrl = (process.env.EXPO_PUBLIC_API_URL || 'https://www.candybook.fun').replace(/\/+$/, '')
   static chain: Chain = (process.env.EXPO_PUBLIC_SOLANA_CHAIN as Chain) || 'solana:mainnet'
   static rpcUrl =
     process.env.EXPO_PUBLIC_RPC_URL || clusterApiUrl(AppConfig.chain === 'solana:devnet' ? 'devnet' : 'mainnet-beta')

@@ -4,11 +4,11 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://candybook.fun" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://www.candybook.fun" }
     },
     "production": {
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://candybook.fun" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://www.candybook.fun" }
     }
   }
 }

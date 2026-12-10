@@ -50,7 +50,7 @@ The APK is in `android/app/build/outputs/apk/release/`.
 
 | Name | What it is |
 | --- | --- |
-| `EXPO_PUBLIC_API_URL` | The Candybook server, `https://candybook.fun` |
+| `EXPO_PUBLIC_API_URL` | The Candybook server, `https://www.candybook.fun` (with www: the bare domain redirects, and a redirect turns sign-in and mint requests into GETs) |
 | `EXPO_PUBLIC_SOLANA_CHAIN` | `solana:mainnet` or `solana:devnet` |
 | `EXPO_PUBLIC_RPC_URL` | Optional RPC for the wallet connection |
 | `EXPO_PUBLIC_TOKEN_SYMBOL` | `CANDYBOOK` |
