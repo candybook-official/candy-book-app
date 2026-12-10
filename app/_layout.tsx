@@ -34,6 +34,8 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="c/[slug]" options={{ title: '' }} />
+        <Stack.Screen name="nft/[asset]" options={{ title: '' }} />
+        <Stack.Screen name="sign-in" options={{ title: 'Sign in', presentation: 'modal' }} />
       </Stack>
       <StatusBar style="dark" />
     </AppProviders>

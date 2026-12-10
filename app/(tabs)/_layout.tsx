@@ -27,6 +27,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Explore', tabBarIcon: icon('🍬') }} />
+      <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: icon('🛍️') }} />
       <Tabs.Screen name="wallet" options={{ title: 'Wallet', tabBarIcon: icon('👛') }} />
     </Tabs>
   )

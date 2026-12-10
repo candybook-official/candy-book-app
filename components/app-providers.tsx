@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PropsWithChildren } from 'react'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
+import { PrivyProvider } from '@privy-io/expo'
 import { AppConfig } from '@/constants/app-config'
 import { SessionProvider } from '@/lib/session'
 
@@ -11,9 +12,15 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
-      <MobileWalletProvider chain={AppConfig.chain} endpoint={AppConfig.rpcUrl} identity={identity}>
-        <SessionProvider>{children}</SessionProvider>
-      </MobileWalletProvider>
+      <PrivyProvider
+        appId={AppConfig.privyAppId}
+        clientId={AppConfig.privyClientId}
+        config={{ embedded: { solana: { createOnLogin: 'users-without-wallets' } } }}
+      >
+        <MobileWalletProvider chain={AppConfig.chain} endpoint={AppConfig.rpcUrl} identity={identity}>
+          <SessionProvider>{children}</SessionProvider>
+        </MobileWalletProvider>
+      </PrivyProvider>
     </QueryClientProvider>
   )
 }

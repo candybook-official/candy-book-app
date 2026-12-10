@@ -13,4 +13,8 @@ export class AppConfig {
   static rpcUrl =
     process.env.EXPO_PUBLIC_RPC_URL || clusterApiUrl(AppConfig.chain === 'solana:devnet' ? 'devnet' : 'mainnet-beta')
   static tokenSymbol = process.env.EXPO_PUBLIC_TOKEN_SYMBOL || 'CANDYBOOK'
+  static privyAppId = process.env.EXPO_PUBLIC_PRIVY_APP_ID || ''
+  static privyClientId = process.env.EXPO_PUBLIC_PRIVY_CLIENT_ID || ''
+  /** The app's deep-link scheme (app.json), used for sign-in redirects. */
+  static scheme = 'candybook'
 }

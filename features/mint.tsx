@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
 import { Image } from 'expo-image'
+import { router } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { api } from '@/lib/api'
@@ -25,7 +26,7 @@ type Minted = { name?: string; image?: string | null; asset?: string }
 type Run = { done: number; failed: number; total: number; minted: Minted[]; notes: string[]; step: string }
 
 export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
-  const { user, signIn, signMany } = useSession()
+  const { user, signMany } = useSession()
   const qc = useQueryClient()
   const live = c.phases.filter((p) => p.state === 'live')
   const [phaseIdx, setPhaseIdx] = useState<number | null>(live[0]?.idx ?? null)
@@ -38,7 +39,7 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
 
   const elig = useQuery({
     queryKey: ['elig', c.id, user?.wallet],
-    enabled: Boolean(user && c.status === 'LIVE'),
+    enabled: Boolean(user?.wallet && c.status === 'LIVE'),
     queryFn: () => api<{ phases: Elig[] }>(`/api/mint/eligibility?collectionId=${c.id}`),
   })
   const mine = useMemo(() => new Map((elig.data?.phases ?? []).map((e) => [e.idx, e])), [elig.data])
@@ -69,6 +70,10 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
   /** Mints `count` (more groups while some are left), signing each group in one prompt. */
   async function mint(count: number, startedFrom?: Run) {
     setError('')
+    if (!user?.wallet) {
+      router.push('/sign-in')
+      return
+    }
     setBusy(true)
     let r: Run = startedFrom ?? {
       done: 0,
@@ -84,7 +89,6 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
     }
     show({})
     try {
-      if (!user) await signIn()
       let remaining = count
       while (remaining > 0) {
         show({ step: 'Getting your mint ready' })
@@ -296,7 +300,7 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
                   onPress={() => mint(n)}
                 />
                 <Muted style={{ fontSize: 12 }}>
-                  {user ? '' : 'You sign in with your wallet first (free). '}
+                  {user?.wallet ? '' : 'You sign in first (free). '}
                   Paid in ${AppConfig.tokenSymbol}, plus the platform fee.{' '}
                   {n > GROUP ? `Your wallet asks once for every ${GROUP}.` : 'Your wallet asks once.'} It shows the
                   exact amount before you approve.

@@ -4,22 +4,25 @@
 
 ## What's in it
 
+- **Sign-in:** Privy, the same as candybook.fun, so it's the same account: a Solana wallet app (Phantom, Solflare, Seeker's Seed Vault, any Mobile Wallet Adapter wallet, via Sign-In With Solana), email, Google, X or Discord (these get a Privy embedded wallet, like on the website).
 - **Explore:** featured drops and every collection launched on Candybook.
-- **Collections:** details, mint phases, your eligibility and a preview.
-- **Minting:** any number at once. They're prepared in groups of 25 and each group is approved in one wallet prompt. Short on $CANDYBOOK? The app buys the difference with SOL first (one more approval).
-- **Wallet:** sign in with your wallet (a free signed message, nothing onchain), your SOL and $CANDYBOOK balances, and the NFTs you hold.
-
-Coming next: the marketplace (listings, offers, auctions), raffles, notifications, creating collections and the AI generator.
+- **Collections:** details, mint phases, your eligibility, a preview, live auctions, listings, sweeping and collection / trait offers.
+- **Minting:** any number at once, prepared in groups of 25, each group approved in one wallet prompt. Short on $CANDYBOOK? The app buys the difference with SOL first.
+- **NFT pages:** buy, list, change the price, cancel, make and accept offers, start an auction, bid, buy from or sell to the pool, traits, sales.
+- **Marketplace:** live auctions, the newest listings and offers, every collection's floor and volume.
+- **Wallet:** balances, buy / sell $CANDYBOOK, send SOL or $CANDYBOOK, your NFTs, your watchlist, your listings, offers, auctions and bids.
 
 ## How it talks to Candybook
 
 ```
 Candybook app (Expo / React Native, Android)
-  │  Mobile Wallet Adapter: connect, signMessage (sign-in), signTransactions (mints, purchases)
-  │  HTTPS with a session token
+  │  Privy: email / Google / X / Discord (embedded wallet) or Sign-In With Solana (Mobile Wallet Adapter)
+  │  Signing: the embedded wallet, or the wallet app over Mobile Wallet Adapter
+  │  HTTPS with the Privy access token (the same as the website)
   ▼
 candybook.fun API (Next.js)
-  /api/mobile/auth/challenge · /verify · /me   wallet sign-in (ed25519) and session tokens
+  /api/me                                        the account and its wallet
+  /api/market/* · /api/pool/* · /api/auctions    the marketplace
   /api/explore · /api/c/{slug}                   collections
   /api/mint/eligibility · /prepare · /submit     the same mint flow as the website
   /api/wallet/prepare · /submit                  buying $CANDYBOOK with SOL
@@ -54,3 +57,5 @@ The APK is in `android/app/build/outputs/apk/release/`.
 | `EXPO_PUBLIC_SOLANA_CHAIN` | `solana:mainnet` or `solana:devnet` |
 | `EXPO_PUBLIC_RPC_URL` | Optional RPC for the wallet connection |
 | `EXPO_PUBLIC_TOKEN_SYMBOL` | `CANDYBOOK` |
+| `EXPO_PUBLIC_PRIVY_APP_ID` | The Privy app ID (the same one the website uses) |
+| `EXPO_PUBLIC_PRIVY_CLIENT_ID` | The Privy app client for this Android app (package `fun.candybook.app`) |

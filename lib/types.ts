@@ -35,6 +35,7 @@ export type Collection = {
   suspendedReason: string | null
   x: string | null
   website: string | null
+  collectionAddress: string | null
 }
 
 export type Pool = { buyUsd: number; startUsd: number; stepPct: number } | null

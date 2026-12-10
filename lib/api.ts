@@ -1,12 +1,14 @@
-import * as SecureStore from 'expo-secure-store'
 import { AppConfig } from '@/constants/app-config'
 
-// Calls to the Candybook server. The session token (from signing in with the wallet) is kept in the
-// phone's secure storage and sent as a bearer token.
+// Calls to the Candybook server. Signed-in calls carry the Privy access token (the same sign-in the
+// website uses), so the app and candybook.fun share one account.
 
-const TOKEN_KEY = 'candybook.session'
-let token: string | null = null
-let loaded = false
+let tokenGetter: (() => Promise<string | null>) | null = null
+
+/** Set by the session once Privy is ready. */
+export function setTokenGetter(fn: (() => Promise<string | null>) | null) {
+  tokenGetter = fn
+}
 
 export class ApiError extends Error {
   status: number
@@ -16,28 +18,13 @@ export class ApiError extends Error {
   }
 }
 
-export async function getToken() {
-  if (!loaded) {
-    token = await SecureStore.getItemAsync(TOKEN_KEY).catch(() => null)
-    loaded = true
-  }
-  return token
-}
-
-export async function setToken(t: string | null) {
-  token = t
-  loaded = true
-  if (t) await SecureStore.setItemAsync(TOKEN_KEY, t)
-  else await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => undefined)
-}
-
 export async function api<T = any>(
   path: string,
   opts: { method?: string; body?: unknown; auth?: boolean } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' }
   if (opts.body !== undefined) headers['content-type'] = 'application/json'
-  const t = opts.auth === false ? null : await getToken()
+  const t = opts.auth === false || !tokenGetter ? null : await tokenGetter().catch(() => null)
   if (t) headers.authorization = `Bearer ${t}`
   let res: Response
   try {
@@ -53,3 +40,7 @@ export async function api<T = any>(
   if (!res.ok) throw new ApiError(data?.error || `Something went wrong (${res.status})`, res.status)
   return data as T
 }
+
+/** For queries: same as api, with `me=<wallet>` added so the server marks your own rows. */
+export const withMe = (path: string, wallet?: string | null) =>
+  wallet ? `${path}${path.includes('?') ? '&' : '?'}me=${wallet}` : path

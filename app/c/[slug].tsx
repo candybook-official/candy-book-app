@@ -1,15 +1,15 @@
-import { Linking, RefreshControl, ScrollView, View } from 'react-native'
+import { RefreshControl, ScrollView, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { img, usd } from '@/lib/format'
 import type { Collection, Pool } from '@/lib/types'
-import { Button, Card, ErrorBox, Loading, Muted, Pill, T } from '@/components/ui'
+import { Card, ErrorBox, Loading, Muted, Pill, T } from '@/components/ui'
 import { PHASE, Progress, coverOf } from '@/features/collections'
 import { MintPanel } from '@/features/mint'
 import { C } from '@/constants/theme'
-import { AppConfig } from '@/constants/app-config'
+import { CollectionMarket } from '@/features/collection-market'
 
 // One collection: its details, minting (signed in the phone's wallet) and a preview of what's inside.
 
@@ -17,6 +17,7 @@ type Data = { collection: Collection; preview: { image: string | null; name: str
 
 export default function CollectionScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>()
+  const qc = useQueryClient()
   const q = useQuery({
     queryKey: ['collection', slug],
     queryFn: () => api<Data>(`/api/c/${encodeURIComponent(String(slug))}`, { auth: false }),
@@ -39,7 +40,13 @@ export default function CollectionScreen() {
       refreshControl={
         <RefreshControl
           refreshing={q.isRefetching}
-          onRefresh={() => void q.refetch()}
+          onRefresh={() =>
+            void Promise.all([
+              q.refetch(),
+              qc.invalidateQueries({ queryKey: ['c-market', slug] }),
+              qc.invalidateQueries({ queryKey: ['auctions'] }),
+            ])
+          }
           tintColor={C.pinkDeep}
           colors={[C.pinkDeep]}
         />
@@ -121,12 +128,7 @@ export default function CollectionScreen() {
         </Card>
       ) : null}
 
-      <Button
-        kind="ghost"
-        small
-        title="Open on candybook.fun"
-        onPress={() => Linking.openURL(`${AppConfig.uri}/c/${c.slug}`)}
-      />
+      <CollectionMarket c={c} />
     </ScrollView>
   )
 }
