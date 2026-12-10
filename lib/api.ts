@@ -44,3 +44,9 @@ export async function api<T = any>(
 /** For queries: same as api, with `me=<wallet>` added so the server marks your own rows. */
 export const withMe = (path: string, wallet?: string | null) =>
   wallet ? `${path}${path.includes('?') ? '&' : '?'}me=${wallet}` : path
+
+/** The signed-in Authorization header, for uploads and downloads that don't go through api(). */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const t = tokenGetter ? await tokenGetter().catch(() => null) : null
+  return t ? { authorization: `Bearer ${t}` } : {}
+}

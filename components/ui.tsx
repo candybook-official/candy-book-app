@@ -67,6 +67,10 @@ export function Button({
   )
 }
 
+/** Plain text (or text pieces like `@{handle}`) that must sit inside a <Text>. */
+const isText = (c: ReactNode): boolean =>
+  typeof c === 'string' || typeof c === 'number' || (Array.isArray(c) && c.length > 0 && c.every((x) => typeof x === 'string' || typeof x === 'number'))
+
 export function Pill({
   children,
   tint = C.pinkSoft,
@@ -74,7 +78,7 @@ export function Pill({
 }: PropsWithChildren<{ tint?: string; style?: StyleProp<ViewStyle> }>) {
   return (
     <View style={[s.pill, { backgroundColor: tint }, style]}>
-      {typeof children === 'string' ? (
+      {isText(children) ? (
         <T w="semibold" style={{ fontSize: 12 }}>
           {children}
         </T>

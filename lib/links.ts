@@ -18,12 +18,16 @@ export function openInApp(url: string) {
   if (a === 'raffles' && b) return router.push({ pathname: '/raffle/[id]', params: { id: b } })
   if (a === 'raffles') return router.push('/raffles')
   if (a === 'u' && b) return router.push({ pathname: '/u/[wallet]', params: { wallet: b } })
-  if (a === 'wallet' || a === 'watchlist') return router.push('/wallet')
+  if (a === 'wallet' || a === 'watchlist') return router.push('/profile')
   if (a === 'market') return router.push('/market')
   if (a === 'upcoming') return router.push('/upcoming')
   if (a === 'leaderboard') return router.push('/leaderboard')
   if (a === 'burn') return router.push('/burn')
   if (a === 'collections') return router.push('/')
+  if (a === 'create' && /[?&]id=/.test(path)) return router.push({ pathname: '/setup/[id]', params: { id: new URLSearchParams(path.split('?')[1]).get('id')! } })
+  if (a === 'create') return router.push('/create')
+  if (a === 'dashboard' && b) return router.push({ pathname: '/manage/[id]', params: { id: b } })
+  if (a === 'dashboard') return router.push('/dashboard')
   return openWeb(path)
 }
 
