@@ -16,13 +16,14 @@ import { MyMarket } from '@/features/my-market'
 import { Watchlist } from '@/features/watchlist'
 import { C } from '@/constants/theme'
 import { AppConfig } from '@/constants/app-config'
+import { TopBar } from '@/components/top-bar'
 
 // Wallet: balances, buy / sell / send, your NFTs and watchlist, and your marketplace activity.
 
 type Balances = { sol: number; solUsd: number; token: number; tokenUsd: number }
 
 export default function WalletTab() {
-  const { ready, user, signer, signOut } = useSession()
+  const { ready, user, signer } = useSession()
   const qc = useQueryClient()
   const [copied, setCopied] = useState(false)
   const [view, setView] = useState<'nfts' | 'watchlist'>('nfts')
@@ -79,9 +80,7 @@ export default function WalletTab() {
         />
       }
     >
-      <T w="bold" style={{ fontSize: 30 }}>
-        Wallet
-      </T>
+      <TopBar title="Wallet" />
       <Card style={{ gap: 8 }}>
         <Muted>
           {signer === 'embedded' ? 'Your Candybook wallet' : 'Signed in with your wallet app'}
@@ -147,7 +146,7 @@ export default function WalletTab() {
 
       <MyMarket />
 
-      <Button kind="ghost" small title="Sign out" onPress={signOut} />
+      <Button kind="ghost" small title="⚙️ Account · export wallet · sign out" onPress={() => router.push('/account')} />
     </Screen>
   )
 }

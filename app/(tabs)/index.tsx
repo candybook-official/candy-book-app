@@ -1,4 +1,5 @@
-import { FlatList, RefreshControl, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native'
+import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
@@ -6,6 +7,7 @@ import type { Collection } from '@/lib/types'
 import { CollectionCard } from '@/features/collections'
 import { ErrorBox, Loading, Muted, T } from '@/components/ui'
 import { Wordmark } from '@/components/brand'
+import { TopBar } from '@/components/top-bar'
 import { C } from '@/constants/theme'
 
 // Explore: featured drops first, then every collection launched on Candybook, a page at a time.
@@ -34,11 +36,29 @@ export default function Explore() {
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
         ListHeaderComponent={
           <View style={{ gap: 6, marginBottom: 4 }}>
-            <Wordmark size={26} />
-            <T w="bold" style={{ fontSize: 30, marginTop: 10 }}>
-              Explore
-            </T>
-            <Muted style={{ fontSize: 14 }}>Mint the newest drops on Solana, paid in $CANDYBOOK.</Muted>
+            <Wordmark size={22} />
+            <View style={{ marginTop: 8 }}>
+              <TopBar title="Explore" sub="Mint the newest drops on Solana, paid in $CANDYBOOK." />
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
+              {(
+                [
+                  ['⏰ Upcoming', '/upcoming'],
+                  ['🎟️ Raffles', '/raffles'],
+                  ['🏆 Leaderboard', '/leaderboard'],
+                  ['🔥 Burn', '/burn'],
+                ] as const
+              ).map(([label, href]) => (
+                <Pressable
+                  key={href}
+                  accessibilityRole="link"
+                  onPress={() => router.push(href)}
+                  style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 2, borderColor: C.ink, backgroundColor: pressed ? C.pinkSoft : C.surface })}
+                >
+                  <T w="semibold">{label}</T>
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
         }
         renderItem={({ item }) => <CollectionCard c={item} />}

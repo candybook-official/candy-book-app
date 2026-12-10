@@ -39,6 +39,8 @@ export type Job = {
   pick?: { collectionAddress: string; traits?: Record<string, string[]> | null }
   actionLabel: string
   doneText: string
+  /** Called with the server's answer once it went through (e.g. a new raffle's id). */
+  onResult?: (result: any) => void
 }
 
 type One = { id: string; transaction: string; summary?: string }
@@ -150,6 +152,7 @@ export function TxSheet({ job, onClose }: { job: Job; onClose: (done: boolean) =
       }
       if (!last) throw new Error(fails[0] ?? 'It didn’t go through.')
       setResult(last)
+      job.onResult?.(last)
       if (fails.length) setSkipped((s) => [...s, ...fails])
       setStage('done')
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined)
