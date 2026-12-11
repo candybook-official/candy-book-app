@@ -18,7 +18,8 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "fun.candybook.app"
+      "package": "fun.candybook.app",
+      "versionCode": 1
     },
     "plugins": [
       [
@@ -51,7 +52,8 @@
         }
       ],
       "expo-document-picker",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "reactCompiler": true,
