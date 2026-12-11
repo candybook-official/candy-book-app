@@ -6,7 +6,11 @@ import { C, F } from '@/constants/theme'
 // The bottom menu. It sits above the phone's navigation buttons.
 const icon = (glyph: string) =>
   function TabIcon({ focused }: { focused: boolean }) {
-    return <Text style={{ fontSize: 21, opacity: focused ? 1 : 0.5, transform: [{ scale: focused ? 1.1 : 1 }] }}>{glyph}</Text>
+    return (
+      <Text style={{ fontSize: 21, opacity: focused ? 1 : 0.5, transform: [{ scale: focused ? 1.1 : 1 }] }}>
+        {glyph}
+      </Text>
+    )
   }
 
 export default function TabsLayout() {
@@ -17,7 +21,7 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: C.ink,
         tabBarInactiveTintColor: C.muted,
-        tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
         tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: {
           backgroundColor: C.surface,
@@ -32,9 +36,8 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Explore', tabBarIcon: icon('🍬') }} />
       <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: icon('🛍️') }} />
-      <Tabs.Screen name="raffles" options={{ title: 'Raffles', tabBarIcon: icon('🎟️') }} />
       <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: icon('✨') }} />
-      <Tabs.Screen name="dashboard" options={{ title: 'Dashboard', tabBarIcon: icon('📊') }} />
+      <Tabs.Screen name="raffles" options={{ title: 'Raffles', tabBarIcon: icon('🎟️') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('👤') }} />
     </Tabs>
   )

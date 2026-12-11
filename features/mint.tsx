@@ -21,11 +21,27 @@ import { formatError } from '@/utils/format-error'
  */
 
 const GROUP = 25
-type Batch = { batch: Prepared[]; skipped: string[] } | { needTopUp: { cents: number } }
+type Batch = { batch: Prepared[]; skipped: string[] } | { needTopUp: { cents: number } } | Prepared
+type Picked = { idx: number; name: string; image: string | null }
 type Minted = { name?: string; image?: string | null; asset?: string }
 type Run = { done: number; failed: number; total: number; minted: Minted[]; notes: string[]; step: string }
 
-export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
+export function MintPanel({
+  c,
+  pool,
+  picked = null,
+  onUnpick,
+  refCode,
+  onMinted,
+}: {
+  c: Collection
+  pool: Pool
+  /** Collections where buyers pick: the NFT picked in the grid (minted on its own). */
+  picked?: Picked | null
+  onUnpick?: () => void
+  refCode?: string | null
+  onMinted?: () => void
+}) {
   const { user, signMany } = useSession()
   const qc = useQueryClient()
   const live = c.phases.filter((p) => p.state === 'live')
@@ -92,9 +108,18 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
       let remaining = count
       while (remaining > 0) {
         show({ step: 'Getting your mint ready' })
-        const chunk = await api<Batch>('/api/mint/prepare', {
-          body: { collectionId: c.id, phase: phase!.idx, random: { count: Math.min(GROUP, remaining) } },
+        const got = await api<Batch>('/api/mint/prepare', {
+          body: picked
+            ? { collectionId: c.id, phase: phase!.idx, ref: refCode || undefined, item: picked.idx }
+            : {
+                collectionId: c.id,
+                phase: phase!.idx,
+                ref: refCode || undefined,
+                random: { count: Math.min(GROUP, remaining) },
+              },
         })
+        // One picked NFT comes back on its own; a group comes back as a batch.
+        const chunk = 'transaction' in got ? { batch: [got], skipped: [] as string[] } : got
         if ('needTopUp' in chunk) {
           setTopUp({ cents: chunk.needTopUp.cents, left: remaining })
           show({ step: '' })
@@ -145,7 +170,11 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
       qc.invalidateQueries({ queryKey: ['collection', c.slug] })
       qc.invalidateQueries({ queryKey: ['explore'] })
       qc.invalidateQueries({ queryKey: ['my-nfts'] })
+      qc.invalidateQueries({ queryKey: ['pick-items', c.slug] })
+      qc.invalidateQueries({ queryKey: ['items', c.slug] })
+      qc.invalidateQueries({ queryKey: ['minted', c.slug] })
       elig.refetch()
+      if (r.done) onMinted?.()
     }
   }
 
@@ -262,6 +291,39 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
                   />
                 </View>
               </View>
+            ) : picked ? (
+              <View style={{ gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Image
+                    source={img(picked.image) ? { uri: img(picked.image) } : undefined}
+                    style={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: 14,
+                      borderWidth: 2,
+                      borderColor: C.ink,
+                      backgroundColor: C.pinkSoft,
+                    }}
+                    contentFit="cover"
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Muted>You picked</Muted>
+                    <T w="bold" numberOfLines={1}>
+                      {picked.name}
+                    </T>
+                  </View>
+                  <Button kind="ghost" small title="Unpick" onPress={() => onUnpick?.()} disabled={busy} />
+                </View>
+                <Button
+                  title={
+                    busy
+                      ? 'Working…'
+                      : `Mint ${picked.name}${pool ? ` · about ${usd(pool.buyUsd)}` : phase.priceUsd ? ` · ${usd(phase.priceUsd)}` : ' · free'}`
+                  }
+                  disabled={busy || Boolean(e && !e.ok)}
+                  onPress={() => mint(1)}
+                />
+              </View>
             ) : (
               <>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -304,6 +366,7 @@ export function MintPanel({ c, pool }: { c: Collection; pool: Pool }) {
                   Paid in ${AppConfig.tokenSymbol}, plus the platform fee.{' '}
                   {n > GROUP ? `Your wallet asks once for every ${GROUP}.` : 'Your wallet asks once.'} It shows the
                   exact amount before you approve.
+                  {c.mintMode === 'pick' ? ' A random one from those left, or pick one in the grid.' : ''}
                 </Muted>
               </>
             )

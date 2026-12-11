@@ -1,6 +1,12 @@
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { VersionedTransaction } from '@solana/web3.js'
-import { fromUint8Array, toUint8Array, useMobileWallet } from '@wallet-ui/react-native-web3js'
+import {
+  MobileWalletProviderContext,
+  fromUint8Array,
+  toUint8Array,
+  useAuthorization,
+  useMobileWallet,
+} from '@wallet-ui/react-native-web3js'
 import {
   useEmbeddedSolanaWallet,
   useLoginWithEmail,
@@ -57,6 +63,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const privy = usePrivy()
   const embedded = useEmbeddedSolanaWallet()
   const mwa = useMobileWallet()
+  // The same saved wallet authorization the hook above uses, for doing several steps in one wallet visit.
+  const mwaAuth = useAuthorization(useContext(MobileWalletProviderContext))
   const { sendCode, loginWithCode } = useLoginWithEmail()
   const { login: oauthLogin } = useLoginWithOAuth()
   const siws = useLoginWithSiws()
@@ -116,26 +124,37 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
   }, [privy.user, user, embedded, refresh])
 
+  // One visit to the wallet app: connect, then (still in the wallet) sign the sign-in message, then back.
   const signInWithWallet = useCallback(async () => {
     try {
-      const account = await mwa.connect()
-      const address = account.publicKey.toBase58()
-      const { message } = await siws.generateMessage({
-        wallet: { address },
-        from: { domain: new URL(AppConfig.uri).host, uri: `${AppConfig.scheme}://` },
-        chain: AppConfig.chain as any,
+      let signed: { message: string; signature: Uint8Array } | null = null
+      await mwa.connectAnd(async (wallet: any) => {
+        const account = await mwaAuth.authorizeSession(wallet)
+        const address = account.publicKey.toBase58()
+        const { message } = await siws.generateMessage({
+          wallet: { address },
+          from: { domain: new URL(AppConfig.uri).host, uri: `${AppConfig.scheme}://` },
+          chain: AppConfig.chain as any,
+        })
+        const [signature] = await wallet.signMessages({
+          addresses: [account.addressBase64],
+          payloads: [new TextEncoder().encode(message)],
+        })
+        signed = { message, signature }
       })
-      const signed = await mwa.signMessage(new TextEncoder().encode(message))
+      if (!signed) throw new WalletCancelled('You cancelled in your wallet.')
+      const { message, signature } = signed as { message: string; signature: Uint8Array }
       await siws.login({
         message,
-        signature: fromUint8Array(signed),
+        signature: fromUint8Array(signature),
         wallet: { walletClientType: 'mobile_wallet_adapter', connectorType: 'mobile_wallet_adapter' },
       })
     } catch (e) {
+      if (e instanceof WalletCancelled) throw e
       if (cancelled(e)) throw new WalletCancelled('You cancelled in your wallet.')
       throw e
     }
-  }, [mwa, siws])
+  }, [mwa, mwaAuth, siws])
 
   const sendEmailCode = useCallback(
     async (email: string) => {

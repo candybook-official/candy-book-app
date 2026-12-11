@@ -8,13 +8,12 @@ import { useSession } from '@/lib/session'
 import { img } from '@/lib/format'
 import { Button, Card, ErrorBox, Loading, Muted, SectionTitle, T } from '@/components/ui'
 import { Screen } from '@/components/kit'
-import { TopBar } from '@/components/top-bar'
 import { CollectionCard } from '@/features/collections'
 import { CANCELLABLE, SETUP_LABEL, asCard, sol, type Owned } from '@/features/creator/types'
 import { C } from '@/constants/theme'
 import { formatError } from '@/utils/format-error'
 
-// Dashboard: your collections in progress, launched ones (Manage opens the creator tools) and claimed projects.
+// Dashboard (from Profile → More, for creators): your collections in progress, launched ones (Manage opens the creator tools) and claimed projects.
 
 type List = { setup: Owned[]; launched: Owned[]; projects: Owned[]; total: number; page: number; pages: number }
 
@@ -24,9 +23,29 @@ function SetupRow({ c, onCancelled }: { c: Owned; onCancelled: () => void }) {
   const pct = c.progressTotal ? Math.round(((c.progress ?? 0) / c.progressTotal) * 100) : 0
   return (
     <Card style={{ gap: 10 }}>
-      <Pressable onPress={() => router.push({ pathname: '/setup/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} accessibilityRole="button">
-        <View style={{ width: 52, height: 52, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: C.ink, backgroundColor: C.pinkSoft, alignItems: 'center', justifyContent: 'center' }}>
-          {c.image ? <Image source={{ uri: img(c.image)! }} style={{ width: '100%', height: '100%' }} /> : <T style={{ fontSize: 22 }}>🍬</T>}
+      <Pressable
+        onPress={() => router.push({ pathname: '/setup/[id]', params: { id: c.id } })}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        accessibilityRole="button"
+      >
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 14,
+            overflow: 'hidden',
+            borderWidth: 2,
+            borderColor: C.ink,
+            backgroundColor: C.pinkSoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {c.image ? (
+            <Image source={{ uri: img(c.image)! }} style={{ width: '100%', height: '100%' }} />
+          ) : (
+            <T style={{ fontSize: 22 }}>🍬</T>
+          )}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <T w="bold" numberOfLines={1} style={{ fontSize: 16 }}>
@@ -42,7 +61,9 @@ function SetupRow({ c, onCancelled }: { c: Owned; onCancelled: () => void }) {
       {CANCELLABLE.includes(c.status) ? (
         ask ? (
           <View style={{ gap: 8 }}>
-            <T w="semibold">Delete {c.name} and everything uploaded for it? Nothing was paid, so there&apos;s nothing to refund.</T>
+            <T w="semibold">
+              Delete {c.name} and everything uploaded for it? Nothing was paid, so there&apos;s nothing to refund.
+            </T>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button style={{ flex: 1 }} kind="ghost" small title="Keep it" onPress={() => setAsk(false)} />
               <Button
@@ -69,7 +90,7 @@ function SetupRow({ c, onCancelled }: { c: Owned; onCancelled: () => void }) {
   )
 }
 
-export default function DashboardTab() {
+export default function Dashboard() {
   const { user } = useSession()
   const [page, setPage] = useState(1)
   const q = useQuery({
@@ -79,12 +100,18 @@ export default function DashboardTab() {
     queryFn: () => api<List>(`/api/collections?page=${page}&limit=12`),
   })
   const d = q.data
-  const refresh = <RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={C.pinkDeep} colors={[C.pinkDeep]} />
+  const refresh = (
+    <RefreshControl
+      refreshing={q.isRefetching}
+      onRefresh={() => void q.refetch()}
+      tintColor={C.pinkDeep}
+      colors={[C.pinkDeep]}
+    />
+  )
 
   if (!user?.wallet) {
     return (
-      <Screen top>
-        <TopBar title="Dashboard" />
+      <Screen>
         <Card style={{ gap: 12 }}>
           <Muted>Your collections, launches and listed projects, all in one place.</Muted>
           <Button title="Sign in" onPress={() => router.push('/sign-in')} />
@@ -94,22 +121,27 @@ export default function DashboardTab() {
   }
   if (q.isLoading || !d) {
     return (
-      <Screen top refresh={refresh}>
-        <TopBar title="Dashboard" />
-        {q.error ? <ErrorBox message={(q.error as Error).message} onRetry={() => q.refetch()} /> : <Loading label="Loading your collections" />}
+      <Screen refresh={refresh}>
+        {q.error ? (
+          <ErrorBox message={(q.error as Error).message} onRetry={() => q.refetch()} />
+        ) : (
+          <Loading label="Loading your collections" />
+        )}
       </Screen>
     )
   }
   if (!d.setup.length && !d.total && !d.projects.length) {
     return (
-      <Screen top refresh={refresh}>
-        <TopBar title="Dashboard" />
+      <Screen refresh={refresh}>
         <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
           <T style={{ fontSize: 54 }}>🍬</T>
           <T w="bold" style={{ fontSize: 22, textAlign: 'center' }}>
             The Dashboard is for creators
           </T>
-          <Muted style={{ textAlign: 'center' }}>Create a collection to get access. Your Dashboard is where you follow your launch, see live stats, airdrop, reveal and get paid.</Muted>
+          <Muted style={{ textAlign: 'center' }}>
+            Create a collection to get access. Your Dashboard is where you follow your launch, see live stats, airdrop,
+            reveal and get paid.
+          </Muted>
           <Button title="Create a collection" onPress={() => router.push('/create')} />
           <Button kind="ghost" small title="Explore collections" onPress={() => router.push('/')} />
         </Card>
@@ -117,19 +149,30 @@ export default function DashboardTab() {
     )
   }
   return (
-    <Screen top refresh={refresh}>
-      <TopBar title="Dashboard" sub="Your collections" />
-      <SectionTitle right={<Button small title="New collection" onPress={() => router.push('/create')} />}>In progress</SectionTitle>
-      {d.setup.length ? d.setup.map((c) => <SetupRow key={c.id} c={c} onCancelled={() => void q.refetch()} />) : <Muted>Nothing in progress.</Muted>}
+    <Screen refresh={refresh}>
+      <SectionTitle right={<Button small title="New collection" onPress={() => router.push('/create')} />}>
+        In progress
+      </SectionTitle>
+      {d.setup.length ? (
+        d.setup.map((c) => <SetupRow key={c.id} c={c} onCancelled={() => void q.refetch()} />)
+      ) : (
+        <Muted>Nothing in progress.</Muted>
+      )}
 
       <SectionTitle>Launched{d.total ? ` (${d.total})` : ''}</SectionTitle>
       {d.launched.length ? (
         d.launched.map((c) => (
           <View key={c.id} style={{ gap: 8 }}>
             <CollectionCard c={asCard(c)} />
-            <Button kind="lilac" title="Manage" onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })} />
+            <Button
+              kind="lilac"
+              title="Manage"
+              onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })}
+            />
             {c.status === 'ENDING' ? <Muted>Closing the mint and refunding your deposit…</Muted> : null}
-            {c.status === 'CLOSED' && c.refundSignature && c.refundSignature !== 'none' ? <Muted>Refunded {sol(c.refundLamports)} SOL</Muted> : null}
+            {c.status === 'CLOSED' && c.refundSignature && c.refundSignature !== 'none' ? (
+              <Muted>Refunded {sol(c.refundLamports)} SOL</Muted>
+            ) : null}
           </View>
         ))
       ) : (
@@ -152,7 +195,11 @@ export default function DashboardTab() {
           {d.projects.map((c) => (
             <View key={c.id} style={{ gap: 8 }}>
               <CollectionCard c={asCard(c)} />
-              <Button kind="ghost" title="Edit page" onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })} />
+              <Button
+                kind="ghost"
+                title="Edit page"
+                onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })}
+              />
             </View>
           ))}
         </>

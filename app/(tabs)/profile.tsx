@@ -28,7 +28,10 @@ import { AppConfig } from '@/constants/app-config'
 type Balances = { sol: number; solUsd: number; token: number; tokenUsd: number }
 
 /** Big balances in short form so they fit their card (48,706,404 → 48.71M). */
-const compact = (n: number | undefined, dp: number) => (Math.abs(n ?? 0) < 100_000 ? amount(n ?? 0, dp) : (n ?? 0).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 }))
+const compact = (n: number | undefined, dp: number) =>
+  Math.abs(n ?? 0) < 100_000
+    ? amount(n ?? 0, dp)
+    : (n ?? 0).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })
 
 export default function ProfileTab() {
   const { ready, user, signer, signOut } = useSession()
@@ -41,7 +44,11 @@ export default function ProfileTab() {
     enabled: Boolean(user?.wallet),
     queryFn: () => api<Balances>(`/api/balances?wallet=${user!.wallet}`, { auth: false }),
   })
-  const nfts = useQuery({ queryKey: ['my-nfts', user?.wallet], enabled: Boolean(user?.wallet), queryFn: () => api<{ nfts: Nft[] }>('/api/my-nfts') })
+  const nfts = useQuery({
+    queryKey: ['my-nfts', user?.wallet],
+    enabled: Boolean(user?.wallet),
+    queryFn: () => api<{ nfts: Nft[] }>('/api/my-nfts'),
+  })
 
   if (!ready) return <Loading />
   if (!user?.wallet) {
@@ -53,9 +60,15 @@ export default function ProfileTab() {
           <T w="bold" style={{ fontSize: 26, textAlign: 'center' }}>
             Your Candybook profile
           </T>
-          <Muted style={{ fontSize: 15, textAlign: 'center' }}>Sign in to see your wallet, NFTs and watchlist, buy and sell, and launch collections.</Muted>
+          <Muted style={{ fontSize: 15, textAlign: 'center' }}>
+            Sign in to see your wallet, NFTs and watchlist, buy and sell, and launch collections.
+          </Muted>
         </View>
-        <Button title={user ? 'Setting up your wallet…' : 'Sign in'} disabled={Boolean(user)} onPress={() => router.push('/sign-in')} />
+        <Button
+          title={user ? 'Setting up your wallet…' : 'Sign in'}
+          disabled={Boolean(user)}
+          onPress={() => router.push('/sign-in')}
+        />
         <HelpLinks />
       </Screen>
     )
@@ -70,14 +83,29 @@ export default function ProfileTab() {
   const refreshAll = () => void qc.invalidateQueries()
 
   return (
-    <Screen top refresh={<RefreshControl refreshing={bal.isRefetching || nfts.isRefetching} onRefresh={refreshAll} tintColor={C.pinkDeep} colors={[C.pinkDeep]} />}>
+    <Screen
+      top
+      refresh={
+        <RefreshControl
+          refreshing={bal.isRefetching || nfts.isRefetching}
+          onRefresh={refreshAll}
+          tintColor={C.pinkDeep}
+          colors={[C.pinkDeep]}
+        />
+      }
+    >
       <TopBar title="Profile" />
       <Card style={{ gap: 8 }}>
         <Muted>
           {signer === 'embedded' ? 'Your Candybook wallet' : 'Signed in with your wallet app'}
           {user.x ? ` · @${user.x}` : ''}
         </Muted>
-        <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="Copy wallet address" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <Pressable
+          onPress={copy}
+          accessibilityRole="button"
+          accessibilityLabel="Copy wallet address"
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+        >
           <T w="semibold" style={{ fontSize: 17 }}>
             {short(wallet, 6)}
           </T>
@@ -141,7 +169,9 @@ export default function ProfileTab() {
         <Card style={{ gap: 8 }}>
           <SectionTitle>Your private key</SectionTitle>
           <Muted>
-            Export it to use this wallet in Phantom, Solflare or Backpack. Anyone with this key controls your wallet and everything in it, so never share it. This opens candybook.fun securely inside the app: sign in the same way, then tap Export private key.
+            Export it to use this wallet in Phantom, Solflare or Backpack. Anyone with this key controls your wallet and
+            everything in it, so never share it. This opens candybook.fun securely inside the app: sign in the same way,
+            then tap Export private key.
           </Muted>
           <Button kind="ghost" title="Export private key" onPress={() => void openWeb('/wallet')} />
         </Card>
@@ -172,8 +202,27 @@ function HelpLinks() {
   return (
     <Card>
       <SectionTitle>More</SectionTitle>
-      {user?.wallet ? <LinkRow icon="🙂" title="My public profile" onPress={() => router.push({ pathname: '/u/[wallet]', params: { wallet: user.wallet! } })} /> : null}
-      <LinkRow icon="🔔" title="Notifications" onPress={() => router.push(user?.wallet ? '/notifications' : '/sign-in')} />
+      {user?.wallet ? (
+        <LinkRow
+          icon="🙂"
+          title="My public profile"
+          onPress={() => router.push({ pathname: '/u/[wallet]', params: { wallet: user.wallet! } })}
+        />
+      ) : null}
+      {user?.creator ? (
+        <LinkRow
+          icon="📊"
+          title="Dashboard"
+          sub="Your collections and creator tools"
+          onPress={() => router.push('/dashboard')}
+        />
+      ) : null}
+      <LinkRow
+        icon="☆"
+        title="Watchlist"
+        sub="Collections you watch"
+        onPress={() => router.push(user?.wallet ? '/watchlist' : '/sign-in')}
+      />
       <LinkRow icon="⏰" title="Upcoming mints" onPress={() => router.push('/upcoming')} />
       <LinkRow icon="🏆" title="Leaderboard" onPress={() => router.push('/leaderboard')} />
       <LinkRow icon="🔥" title="Burn tracker" onPress={() => router.push('/burn')} />

@@ -2,7 +2,13 @@ import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useFonts, Fredoka_400Regular, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka'
+import {
+  useFonts,
+  Fredoka_400Regular,
+  Fredoka_500Medium,
+  Fredoka_600SemiBold,
+  Fredoka_700Bold,
+} from '@expo-google-fonts/fredoka'
 import { PropsWithChildren, useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -33,14 +39,17 @@ function Gate({ children }: PropsWithChildren) {
     AsyncStorage.removeItem(BROWSE_KEY).catch(() => undefined)
     void Promise.resolve().then(() => setBrowse(false))
   }, [ready, user])
-  const cover = !ready || browse === null ? <LoadScreen /> : !user && !browse ? (
-    <Welcome
-      onBrowse={() => {
-        setBrowse(true)
-        AsyncStorage.setItem(BROWSE_KEY, '1').catch(() => undefined)
-      }}
-    />
-  ) : null
+  const cover =
+    !ready || browse === null ? (
+      <LoadScreen />
+    ) : !user && !browse ? (
+      <Welcome
+        onBrowse={() => {
+          setBrowse(true)
+          AsyncStorage.setItem(BROWSE_KEY, '1').catch(() => undefined)
+        }}
+      />
+    ) : null
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       {children}
@@ -52,7 +61,12 @@ function Gate({ children }: PropsWithChildren) {
 /** The status bar strip in Candybook pink (the app draws edge to edge, under the system bars). */
 function StatusStrip() {
   const insets = useSafeAreaInsets()
-  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.pink }} />
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.pink }}
+    />
+  )
 }
 
 function Screens() {
@@ -85,6 +99,8 @@ function Screens() {
       <Stack.Screen name="upcoming" options={title('Upcoming mints')} />
       <Stack.Screen name="leaderboard" options={title('Leaderboard')} />
       <Stack.Screen name="burn" options={title('Burn tracker')} />
+      <Stack.Screen name="dashboard" options={title('Dashboard')} />
+      <Stack.Screen name="watchlist" options={title('Watchlist')} />
       <Stack.Screen name="setup/[id]" options={title('Launch')} />
       <Stack.Screen name="manage/[id]" options={title('Manage')} />
       <Stack.Screen name="sign-in" options={{ title: 'Sign in', presentation: 'modal' }} />

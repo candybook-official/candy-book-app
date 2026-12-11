@@ -21,8 +21,17 @@ import { formatError } from '@/utils/format-error'
 
 const SETUP = ['PAID', 'UPLOADING', 'DEPLOYING']
 const sym = `$${AppConfig.tokenSymbol}`
-const GATE_LABELS: Record<string, string> = { public: 'Everyone', allowlist: 'Allowlisted wallets', nft: 'Holders of an NFT collection', token: `${sym} holders` }
-const STANDARD_NAME: Record<string, string> = { core: 'Metaplex Core', legacy: 'Metaplex Legacy', compressed: 'Compressed NFT' }
+const GATE_LABELS: Record<string, string> = {
+  public: 'Everyone',
+  allowlist: 'Allowlisted wallets',
+  nft: 'Holders of an NFT collection',
+  token: `${sym} holders`,
+}
+const STANDARD_NAME: Record<string, string> = {
+  core: 'Metaplex Core',
+  legacy: 'Metaplex Legacy',
+  compressed: 'Compressed NFT',
+}
 
 type Detail = { collection: Owned; preview: { idx: number; image: string; name: string }[] }
 type Quote = {
@@ -53,7 +62,18 @@ function Steps({ step }: { step: number }) {
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {names.map((n, i) => (
         <View key={n} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: C.ink, backgroundColor: i < step ? C.mint : i === step ? C.pink : C.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 15,
+              borderWidth: 2.5,
+              borderColor: C.ink,
+              backgroundColor: i < step ? C.mint : i === step ? C.pink : C.surface,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <T w="bold" style={{ fontSize: 13 }}>
               {i < step ? '✓' : i + 1}
             </T>
@@ -69,8 +89,23 @@ function Steps({ step }: { step: number }) {
 
 function Bar({ pct, busy }: { pct: number; busy?: boolean }) {
   return (
-    <View style={{ height: 14, borderRadius: 7, borderWidth: 2, borderColor: C.ink, backgroundColor: C.surface, overflow: 'hidden' }}>
-      <View style={{ width: `${busy ? 100 : Math.max(2, Math.min(100, pct))}%`, height: '100%', backgroundColor: busy ? C.lilac : C.pink }} />
+    <View
+      style={{
+        height: 14,
+        borderRadius: 7,
+        borderWidth: 2,
+        borderColor: C.ink,
+        backgroundColor: C.surface,
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{
+          width: `${busy ? 100 : Math.max(2, Math.min(100, pct))}%`,
+          height: '100%',
+          backgroundColor: busy ? C.lilac : C.pink,
+        }}
+      />
     </View>
   )
 }
@@ -82,7 +117,9 @@ function CancelSetup({ c }: { c: Owned }) {
   if (!ask) return <Button kind="ghost" small title="Cancel this collection" onPress={() => setAsk(true)} />
   return (
     <Card tint={C.pinkSoft} style={{ gap: 8 }}>
-      <T w="semibold">Delete {c.name}, its details and everything you uploaded? Nothing was paid, so there&apos;s nothing to refund.</T>
+      <T w="semibold">
+        Delete {c.name}, its details and everything you uploaded? Nothing was paid, so there&apos;s nothing to refund.
+      </T>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} kind="ghost" small title="Keep it" onPress={() => setAsk(false)} />
         <Button
@@ -110,7 +147,9 @@ function UploadStep({ c, onChanged, onEdit }: { c: Owned; onChanged: (c: Owned) 
   const checking = c.status === 'CHECKING'
   const send = async () => {
     setError('')
-    const f = await pickFile(['application/zip', 'application/x-zip-compressed', 'application/octet-stream']).catch(() => null)
+    const f = await pickFile(['application/zip', 'application/x-zip-compressed', 'application/octet-stream']).catch(
+      () => null,
+    )
     if (!f) return
     if (!/\.zip$/i.test(f.name)) return setError('Choose a .zip file')
     setProgress(0)
@@ -125,14 +164,21 @@ function UploadStep({ c, onChanged, onEdit }: { c: Owned; onChanged: (c: Owned) 
   }
   return (
     <Card style={{ gap: 12 }}>
-      <SectionTitle right={<Button kind="ghost" small title="Edit details" onPress={onEdit} />}>Upload your collection</SectionTitle>
+      <SectionTitle right={<Button kind="ghost" small title="Edit details" onPress={onEdit} />}>
+        Upload your collection
+      </SectionTitle>
       <Muted>One zip with every image and its metadata:</Muted>
       <Card tint={C.lilacSoft}>
         <T style={{ fontSize: 12, fontFamily: 'monospace' }}>
-          {'images/0.png  images/1.png  ...\nmetadata/0.json  metadata/1.json  ...\ncollection.png   your collection image\nbanner.png       optional: wide banner\nhidden.png       optional: placeholder art'}
+          {
+            'images/0.png  images/1.png  ...\nmetadata/0.json  metadata/1.json  ...\ncollection.png   your collection image\nbanner.png       optional: wide banner\nhidden.png       optional: placeholder art'
+          }
         </T>
       </Card>
-      <Muted>Each metadata file needs a &quot;name&quot; and can have &quot;description&quot; and &quot;attributes&quot;. Numbering starts at 0 with no gaps.</Muted>
+      <Muted>
+        Each metadata file needs a &quot;name&quot; and can have &quot;description&quot; and &quot;attributes&quot;.
+        Numbering starts at 0 with no gaps.
+      </Muted>
       {progress != null ? (
         <View style={{ gap: 6 }}>
           <T style={{ fontSize: 40, textAlign: 'center' }}>📦</T>
@@ -174,7 +220,8 @@ function PhaseSummary({ phases, curve }: { phases: PhaseView[]; curve: boolean }
               {p.gate === 'token' ? ` ($${p.gateMinUsd}+)` : ''}
             </T>
             <Muted>
-              {new Date(p.startAt).toLocaleString()} → {p.endAt ? new Date(p.endAt).toLocaleString() : 'no end (open until sold out)'}
+              {new Date(p.startAt).toLocaleString()} →{' '}
+              {p.endAt ? new Date(p.endAt).toLocaleString() : 'no end (open until sold out)'}
               {p.walletLimit ? ` · ${p.walletLimit} per wallet` : ''}
               {p.supplyCap ? ` · phase supply ${p.supplyCap}` : ''}
             </Muted>
@@ -186,13 +233,41 @@ function PhaseSummary({ phases, curve }: { phases: PhaseView[]; curve: boolean }
   )
 }
 
-function ReviewStep({ c, preview, onPaid, onEdit, onReupload, onChanged }: { c: Owned; preview: Detail['preview']; onPaid: () => void; onEdit: () => void; onReupload: () => void; onChanged: (c: Owned) => void }) {
+function ReviewStep({
+  c,
+  preview,
+  onPaid,
+  onEdit,
+  onReupload,
+  onChanged,
+}: {
+  c: Owned
+  preview: Detail['preview']
+  onPaid: () => void
+  onEdit: () => void
+  onReupload: () => void
+  onChanged: (c: Owned) => void
+}) {
   const [job, setJob] = useState<Job | null>(null)
-  const q = useQuery({ queryKey: ['launch-quote', c.id], refetchInterval: job ? false : 20_000, queryFn: async () => (await api<{ quote: Quote }>(`/api/collections/${c.id}/quote`)).quote })
+  const q = useQuery({
+    queryKey: ['launch-quote', c.id],
+    refetchInterval: job ? false : 20_000,
+    queryFn: async () => (await api<{ quote: Quote }>(`/api/collections/${c.id}/quote`)).quote,
+  })
   const quote = q.data
   const toUsd = (l: string) => (quote ? usd((Number(l) / 1e9) * quote.solPriceUsd) : '')
   const row = (label: string, value: string, strong = false) => (
-    <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 6, borderTopWidth: strong ? 2 : 1, borderColor: strong ? C.ink : C.border }}>
+    <View
+      key={label}
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 10,
+        paddingVertical: 6,
+        borderTopWidth: strong ? 2 : 1,
+        borderColor: strong ? C.ink : C.border,
+      }}
+    >
       <T w={strong ? 'bold' : 'regular'} style={{ flex: 1 }}>
         {label}
       </T>
@@ -214,16 +289,33 @@ function ReviewStep({ c, preview, onPaid, onEdit, onReupload, onChanged }: { c: 
           <Pill>{STANDARD_NAME[c.standard] ?? 'Metaplex Core'}</Pill>
           <Pill>{c.mintMode === 'pick' ? 'Buyers pick' : 'Random NFT'}</Pill>
           {c.escrow ? <Pill tint={C.mintSoft}>🛡️ Protected</Pill> : null}
-          {c.pricing === 'curve' ? <Pill tint={C.lilacSoft}>{`Curve · ${usd(c.curveStartUsd ?? 0)} + ${c.curveStepPct}% per NFT`}</Pill> : null}
+          {c.pricing === 'curve' ? (
+            <Pill tint={C.lilacSoft}>{`Curve · ${usd(c.curveStartUsd ?? 0)} + ${c.curveStepPct}% per NFT`}</Pill>
+          ) : null}
           <Pill>{`${c.royaltyPct}% royalty`}</Pill>
           <Pill>{c.maxPerWallet ? `${c.maxPerWallet} per wallet overall` : 'No overall wallet limit'}</Pill>
           {c.hiddenMint ? <Pill>Hidden until reveal</Pill> : null}
           {c.referralPct > 0 ? <Pill>{`${c.referralPct}% referral reward`}</Pill> : null}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {[...(c.image ? [{ idx: -1, image: c.image, name: 'Collection' }] : []), ...(c.hiddenMint && c.hiddenImage ? [{ idx: -2, image: c.hiddenImage, name: 'Before reveal' }] : []), ...preview].map((p) => (
+          {[
+            ...(c.image ? [{ idx: -1, image: c.image, name: 'Collection' }] : []),
+            ...(c.hiddenMint && c.hiddenImage ? [{ idx: -2, image: c.hiddenImage, name: 'Before reveal' }] : []),
+            ...preview,
+          ].map((p) => (
             <View key={p.idx} style={{ width: '31.5%', gap: 4 }}>
-              <Image source={{ uri: img(p.image)! }} style={{ width: '100%', aspectRatio: 1, borderRadius: 12, borderWidth: 2, borderColor: C.ink, backgroundColor: C.pinkSoft }} contentFit="cover" />
+              <Image
+                source={{ uri: img(p.image)! }}
+                style={{
+                  width: '100%',
+                  aspectRatio: 1,
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: C.ink,
+                  backgroundColor: C.pinkSoft,
+                }}
+                contentFit="cover"
+              />
               <Muted numberOfLines={1} style={{ fontSize: 11 }}>
                 {p.name}
               </Muted>
@@ -253,13 +345,34 @@ function ReviewStep({ c, preview, onPaid, onEdit, onReupload, onChanged }: { c: 
         {!quote && !q.error ? <Loading label="Working out today's prices" /> : null}
         {quote ? (
           <View>
-            {row(`Permanent storage (${quote.supply.toLocaleString('en-US')} images + metadata)`, `${sol(quote.storageLamports)} SOL`)}
+            {row(
+              `Permanent storage (${quote.supply.toLocaleString('en-US')} images + metadata)`,
+              `${sol(quote.storageLamports)} SOL`,
+            )}
             {BigInt(quote.rentLamports) > 0n
-              ? row(quote.standard === 'compressed' ? 'Compressed NFT storage' : 'Candy Machine rent (refunded)', `${sol(quote.rentLamports)} SOL`)
+              ? row(
+                  quote.standard === 'compressed' ? 'Compressed NFT storage' : 'Candy Machine rent (refunded)',
+                  `${sol(quote.rentLamports)} SOL`,
+                )
               : null}
-            {row(quote.standard === 'legacy' ? 'Collection NFT + lookup table rent' : quote.standard === 'compressed' ? 'Collection + lookup table rent' : 'Collection account rent', `${sol(quote.collectionRentLamports)} SOL`)}
-            {quote.hidden ? row(`Reveal (${quote.revealTxs.toLocaleString('en-US')} transactions)`, `${sol(quote.revealLamports)} SOL`) : null}
-            {row(`Network fees to deploy and close (${quote.txCount} transactions)`, `${sol(quote.networkFeesLamports)} SOL`)}
+            {row(
+              quote.standard === 'legacy'
+                ? 'Collection NFT + lookup table rent'
+                : quote.standard === 'compressed'
+                  ? 'Collection + lookup table rent'
+                  : 'Collection account rent',
+              `${sol(quote.collectionRentLamports)} SOL`,
+            )}
+            {quote.hidden
+              ? row(
+                  `Reveal (${quote.revealTxs.toLocaleString('en-US')} transactions)`,
+                  `${sol(quote.revealLamports)} SOL`,
+                )
+              : null}
+            {row(
+              `Network fees to deploy and close (${quote.txCount} transactions)`,
+              `${sol(quote.networkFeesLamports)} SOL`,
+            )}
             {row('Buffer for price changes (unused part refunded)', `${sol(quote.bufferLamports)} SOL`)}
             {row('SOL deposit', `${sol(quote.depositLamports)} SOL ≈ ${toUsd(quote.depositLamports)}`, true)}
             {row('Platform fee', `${quote.launchFeeTokens} ${sym} ≈ ${usd(quote.launchFeeUsd)}`, true)}
@@ -267,8 +380,10 @@ function ReviewStep({ c, preview, onPaid, onEdit, onReupload, onChanged }: { c: 
         ) : null}
         {quote ? (
           <Muted>
-            Live prices: 1 SOL ≈ {usd(quote.solPriceUsd)} · 1 {sym} ≈ ${Number(quote.tokenPriceUsd).toPrecision(3)} · updated {new Date(quote.quotedAt).toLocaleTimeString()}. You pay the prices at the moment you sign. When the mint closes,{' '}
-            {quote.rentRefundable ? 'the Candy Machine rent and ' : ''}any unused SOL come back to your wallet automatically.
+            Live prices: 1 SOL ≈ {usd(quote.solPriceUsd)} · 1 {sym} ≈ ${Number(quote.tokenPriceUsd).toPrecision(3)} ·
+            updated {new Date(quote.quotedAt).toLocaleTimeString()}. You pay the prices at the moment you sign. When the
+            mint closes, {quote.rentRefundable ? 'the Candy Machine rent and ' : ''}any unused SOL come back to your
+            wallet automatically.
           </Muted>
         ) : null}
         {quote ? (
@@ -320,8 +435,15 @@ function ProgressStep({ c, onChanged }: { c: Owned; onChanged: (c: Owned) => voi
             <T w="bold" style={{ fontSize: 22, textAlign: 'center' }}>
               {c.name} is live!
             </T>
-            <Button title="Open your collection page" onPress={() => router.push({ pathname: '/c/[slug]', params: { slug: c.slug } })} />
-            <Button kind="ghost" title="Manage" onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })} />
+            <Button
+              title="Open your collection page"
+              onPress={() => router.push({ pathname: '/c/[slug]', params: { slug: c.slug } })}
+            />
+            <Button
+              kind="ghost"
+              title="Manage"
+              onPress={() => router.push({ pathname: '/manage/[id]', params: { id: c.id } })}
+            />
           </>
         ) : (
           <>
@@ -332,7 +454,10 @@ function ProgressStep({ c, onChanged }: { c: Owned; onChanged: (c: Owned) => voi
             <Bar pct={c.status === 'PAID' ? 2 : pct} />
             <Muted style={{ textAlign: 'center' }}>{c.status === 'PAID' ? 'Starting…' : `${pct}%`}</Muted>
             {c.statusMessage ? <Muted style={{ color: C.down }}>{c.statusMessage}</Muted> : null}
-            <Muted style={{ textAlign: 'center' }}>This runs on our side; you can close the app and check back from your Dashboard. Big collections take a while.</Muted>
+            <Muted style={{ textAlign: 'center' }}>
+              This runs on our side; you can close the app and check back from your Dashboard. Big collections take a
+              while.
+            </Muted>
           </>
         )}
       </Card>
@@ -343,7 +468,7 @@ function ProgressStep({ c, onChanged }: { c: Owned; onChanged: (c: Owned) => voi
 
 /** The whole launch flow. `id` resumes one; without it a new collection starts. */
 export function CreateWizard({ id: startId }: { id?: string }) {
-  const { user } = useSession()
+  const { user, refresh } = useSession()
   const qc = useQueryClient()
   const [id, setId] = useState<string | undefined>(startId)
   const [editing, setEditing] = useState(false)
@@ -352,10 +477,12 @@ export function CreateWizard({ id: startId }: { id?: string }) {
     queryKey: ['setup', id],
     enabled: Boolean(id && user?.wallet),
     queryFn: () => api<Detail>(`/api/collections/${id}`),
-    refetchInterval: (query) => (['CHECKING', ...SETUP, 'ENDING'].includes(query.state.data?.collection.status ?? '') ? 3000 : false),
+    refetchInterval: (query) =>
+      ['CHECKING', ...SETUP, 'ENDING'].includes(query.state.data?.collection.status ?? '') ? 3000 : false,
   })
   const c = q.data?.collection ?? null
-  const setC = (next: Owned) => qc.setQueryData(['setup', next.id], (d: Detail | undefined) => ({ preview: d?.preview ?? [], collection: next }))
+  const setC = (next: Owned) =>
+    qc.setQueryData(['setup', next.id], (d: Detail | undefined) => ({ preview: d?.preview ?? [], collection: next }))
 
   if (!user?.wallet) {
     return (
@@ -369,7 +496,8 @@ export function CreateWizard({ id: startId }: { id?: string }) {
     )
   }
   if (id && q.isLoading) return <Loading label="Loading your collection" />
-  if (id && (q.error || !c)) return <ErrorBox message={q.error ? (q.error as Error).message : 'Not found'} onRetry={() => q.refetch()} />
+  if (id && (q.error || !c))
+    return <ErrorBox message={q.error ? (q.error as Error).message : 'Not found'} onRetry={() => q.refetch()} />
   const s = c?.status
   const step = !c || editing ? 0 : ['DRAFT', 'CHECKING', 'INVALID'].includes(s!) || reupload ? 1 : s === 'READY' ? 2 : 3
   return (
@@ -385,6 +513,8 @@ export function CreateWizard({ id: startId }: { id?: string }) {
             setId(saved.id)
             void qc.invalidateQueries({ queryKey: ['setup', saved.id] })
             void qc.invalidateQueries({ queryKey: ['my-collections'] })
+            // A new creator: Dashboard shows up under Profile → More.
+            if (!user?.creator) void refresh()
           }}
           onCancel={c ? () => setEditing(false) : undefined}
         />
@@ -400,7 +530,16 @@ export function CreateWizard({ id: startId }: { id?: string }) {
           onEdit={() => setEditing(true)}
         />
       ) : null}
-      {step === 2 && c ? <ReviewStep c={c} preview={q.data?.preview ?? []} onPaid={() => void q.refetch()} onEdit={() => setEditing(true)} onReupload={() => setReupload(true)} onChanged={setC} /> : null}
+      {step === 2 && c ? (
+        <ReviewStep
+          c={c}
+          preview={q.data?.preview ?? []}
+          onPaid={() => void q.refetch()}
+          onEdit={() => setEditing(true)}
+          onReupload={() => setReupload(true)}
+          onChanged={setC}
+        />
+      ) : null}
       {step === 3 && c ? <ProgressStep c={c} onChanged={setC} /> : null}
     </View>
   )
